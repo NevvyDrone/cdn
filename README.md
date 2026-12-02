@@ -3,9 +3,9 @@
 Pictures NevvyDrone's VRChat worlds load at runtime, served by GitHub Pages at **https://nevvydrone.github.io/cdn/**.
 `*.github.io` is on VRChat's trusted list for image and string loading, so they load for everyone with no settings changed.
 
-## For Claude (or anyone) adding remote ads to another world
+## Adding remote ads to another world
 
-Point Claude at this repo (`NevvyDrone/cdn`) and say "add the remote ads to this world". Everything needed is here:
+Everything needed is here:
 
 1. **The script:** `unity/RemoteAdBoard.cs` (UdonSharp, standalone: it needs nothing else from any world). Copy it into the
    world's scripts and add it to whatever registers UdonSharp program assets.
