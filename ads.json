@@ -1,0 +1,7 @@
+{
+  "seconds": 30,
+  "slots": [1, 2],
+  "worlds": {
+    "nevvylemonade": { "seconds": 30, "slots": [1, 2] }
+  }
+}
