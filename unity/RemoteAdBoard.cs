@@ -135,10 +135,10 @@ public class RemoteAdBoard : UdonSharpBehaviour
         this.waiting = false;
         Debug.Log("[RemoteAdBoard] slot " + (this.at + 1) + " did not load (" + result.ErrorMessage + "): " + (this.order.Length > 1 ? "next one." : "the picture showing stays."));
         if (result != this.shown) result.Dispose();
-        if (this.order.Length > 1) SendCustomEventDelayedSeconds(nameof(_Next), 6f);
+        if (this.order.Length > 1) SendCustomEventDelayedSeconds("_Next", 6f);
     }
 
-    void Later() { SendCustomEventDelayedSeconds(nameof(_Next), this.seconds); }
+    void Later() { SendCustomEventDelayedSeconds("_Next", this.seconds); }
 
     public void _Next() { Fetch(); }
 }
