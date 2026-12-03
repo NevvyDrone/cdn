@@ -20,8 +20,10 @@ using VRC.Udon.Common.Interfaces;
 /// A world uses its own entry under "worlds" (worldKey) if there is one, otherwise the top level. "slots": [] shows only the baked
 /// picture. No config (offline, GitHub down, untrusted URLs blocked): it tries slot 1 alone. Until a download arrives, and
 /// whenever one fails, the baked picture on the material stays. Each player's game rotates on its own (nothing is synced).
-/// Both loaders are rate limited by VRChat to one request every five seconds for the whole world; each next ad is downloaded
-/// while the current one shows, and the one before is freed, so no more than two downloaded pictures are held at once.
+/// Both loaders are rate limited by VRChat to one request every five seconds for the whole world.
+/// v1.63.2: each ad is downloaded ONCE and kept, and the board then turns through the kept pictures with no more downloads
+/// (it used to download the next ad again on every turn: two 2 MB pictures a minute, for ever). Up to KEEP ads are kept; a
+/// list longer than that goes back to downloading each in turn and freeing the one before.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class RemoteAdBoard : UdonSharpBehaviour
 {
@@ -40,6 +42,8 @@ public class RemoteAdBoard : UdonSharpBehaviour
     IVRCImageDownload shown;
     IVRCImageDownload coming;
     MaterialPropertyBlock block;
+    const int KEEP = 6;                  // 1024 x 1536 pictures kept in memory at most (about 8 MB each with their mipmaps)
+    IVRCImageDownload[] held;            // by slot: the pictures already downloaded
     int[] order;
     int at = -1;
     float seconds = 30f;
@@ -108,6 +112,12 @@ public class RemoteAdBoard : UdonSharpBehaviour
         this.at = (this.at + 1) % this.order.Length;
         int s = this.order[this.at];
         if (this.slotUrls == null || s < 1 || s > this.slotUrls.Length || this.slotUrls[s - 1] == null) return;
+        if (this.held != null && this.held[s - 1] != null && this.held[s - 1].Result != null)      // already here: show it, no download
+        {
+            Put(this.held[s - 1].Result);
+            if (this.order.Length > 1) Later();
+            return;
+        }
         TextureInfo ti = new TextureInfo();
         ti.GenerateMipMaps = true;
         ti.WrapModeU = TextureWrapMode.Clamp;
@@ -121,11 +131,14 @@ public class RemoteAdBoard : UdonSharpBehaviour
         this.waiting = false;
         Texture2D tex = result.Result;
         if (tex == null) { Later(); return; }
-        this.block.Clear();
-        this.block.SetTexture("_MainTex", tex);
-        if (this.screens != null)
-            for (int i = 0; i < this.screens.Length; i++) { if (this.screens[i] != null) this.screens[i].SetPropertyBlock(this.block); }
-        if (this.shown != null && this.shown != result) this.shown.Dispose();      // the one before is freed (it is no longer on any board)
+        Put(tex);
+        int s = this.order != null && this.at >= 0 && this.at < this.order.Length ? this.order[this.at] : 0;
+        if (this.order != null && this.order.Length <= KEEP && this.slotUrls != null && s >= 1 && s <= this.slotUrls.Length)
+        {
+            if (this.held == null) this.held = new IVRCImageDownload[this.slotUrls.Length];
+            this.held[s - 1] = result;                                                  // kept: the next time round it is not downloaded again
+        }
+        else if (this.shown != null && this.shown != result) this.shown.Dispose();      // too many to keep: the one before is freed
         this.shown = result;
         if (this.order.Length > 1) Later();
     }
@@ -136,6 +149,14 @@ public class RemoteAdBoard : UdonSharpBehaviour
         Debug.Log("[RemoteAdBoard] slot " + (this.at + 1) + " did not load (" + result.ErrorMessage + "): " + (this.order.Length > 1 ? "next one." : "the picture showing stays."));
         if (result != this.shown) result.Dispose();
         if (this.order.Length > 1) SendCustomEventDelayedSeconds("_Next", 6f);
+    }
+
+    void Put(Texture2D tex)
+    {
+        this.block.Clear();
+        this.block.SetTexture("_MainTex", tex);
+        if (this.screens != null)
+            for (int i = 0; i < this.screens.Length; i++) { if (this.screens[i] != null) this.screens[i].SetPropertyBlock(this.block); }
     }
 
     void Later() { SendCustomEventDelayedSeconds("_Next", this.seconds); }
