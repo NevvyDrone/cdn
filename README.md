@@ -46,3 +46,22 @@ Worlds using it (their `worldKey`):
 - Not a shop: no checkout pages here (GitHub Pages isn't for running a business). Sales stay on Jinxxy, Ko-fi and VRChat.
 
 `billboard.png` is the first test image (kept so its link still works).
+
+## The museum (gallery pictures and labels)
+
+Script: `unity/RemoteGallery.cs` (UdonSharp, standalone). One slot per canvas, each with a fixed address; `museum.json` says
+which slots are hung and what their labels say. Pictures load when a player walks into the gallery (one every 5 seconds) and
+are freed a minute after they leave. A slot that is not listed keeps whatever the world has on that canvas.
+
+- Pictures: `museum/1.png` ... `museum/10.png` (2048 x 2048 at most; about 1024 on the long side is plenty).
+- NevvyLemonade's canvases: slots 1-6 are portrait, 1.10 x 1.40 m (11:14, e.g. 880 x 1120); slots 7-10 are landscape,
+  1.30 x 1.00 m (13:10, e.g. 1040 x 800). A picture of another shape is stretched to fit.
+- Labels, in `museum.json`:
+  ```json
+  { "worlds": { "nevvylemonade": { "exhibits": [
+      { "slot": 1, "title": "Morning on the river", "by": "A friend", "text": "Oil on canvas, 1998." }
+  ] } } }
+  ```
+  `title`, `by` and `text` are each optional. To take a picture down, remove its entry.
+- In another world: set `configUrl` to `https://nevvydrone.github.io/cdn/museum.json`, `slotUrls` to the slot addresses,
+  `canvases` to the renderers (same order), `centre` to the middle of the room, and `worldKey` to that world's name here.

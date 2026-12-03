@@ -1,0 +1,11 @@
+{
+  "exhibits": [],
+  "worlds": {
+    "nevvylemonade": {
+      "exhibits": [
+        { "slot": 1, "title": "Test picture", "by": "Slot 1 (portrait)", "text": "Replace museum/1.png and this line." },
+        { "slot": 7, "title": "Test picture", "by": "Slot 7 (landscape)", "text": "Replace museum/7.png and this line." }
+      ]
+    }
+  }
+}
