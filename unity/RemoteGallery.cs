@@ -141,6 +141,7 @@ public class RemoteGallery : UdonSharpBehaviour
         {
             this.block.Clear();
             this.block.SetTexture("_MainTex", tex);
+            this.block.SetColor("_Color", Color.white);      // (a blank canvas is tinted cream: the picture is shown in its own colours)
             this.canvases[s].SetPropertyBlock(this.block);
         }
         if (this.labels != null && s < this.labels.Length && this.labels[s] != null && this.caption[s] != null && this.caption[s].Length > 0)
