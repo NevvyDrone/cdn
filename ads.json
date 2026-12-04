@@ -2,14 +2,16 @@
   "seconds": 30,
   "slots": [
     1,
-    2
+    2,
+    3
   ],
   "worlds": {
     "nevvylemonade": {
       "seconds": 30,
       "slots": [
         1,
-        2
+        2,
+        3
       ]
     }
   }
